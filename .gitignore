@@ -1,0 +1,44 @@
+# Python / env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+env/
+venv/
+.venv/
+pip-wheel-metadata/
+*.egg-info/
+dist/
+build/
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs / runtime
+*.log
+instance/
+*.sqlite3
+
+# Flask uploads & static generated
+uploads/
+static/images/
+static/uploads/
+
+# Dataset (very large) — ignore entire PlantVillage dataset folder
+PlantVillage/
+
+# Model files / artifacts (generated files)
+*.h5
+model_*.h5
+plant_disease_model.h5
+class_names.json
+model_info.json
+training_history.png
+
+# Mac / Windows
+.DS_Store
+Thumbs.db
+
+# Node (if any)
+node_modules/

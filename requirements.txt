@@ -1,0 +1,31 @@
+# Core ML Libraries
+tensorflow
+keras
+numpy
+opencv-python
+pillow
+
+# Web Framework
+flask
+werkzeug
+flask-cors
+
+# Real-time Translation (FIXED - use working version)
+deep-translator
+
+# Data Processing
+pandas
+scikit-learn
+
+# Visualization
+matplotlib
+seaborn
+
+# Utilities
+python-dotenv
+gunicorn
+requests
+
+# Additional for better performance
+imgaug
+albumentations

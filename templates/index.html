@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmCare - Crop Disease Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #2d6a4f;
+            --secondary-green: #40916c;
+            --light-green: #95d5b2;
+            --bg-green: #d8f3dc;
+            --dark-green: #1b4332;
+            --white: #ffffff;
+            --light-gray: #f8f9fa;
+            --text-dark: #2c3e50;
+            --text-light: #6c757d;
+            --warning-red: #d8504a;
+            --warning-bg: #fadad8;
+            --success-green: #52b788;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-green) 0%, #ffffff 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            font-size: 48px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            color: var(--primary-green);
+            font-size: 3em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 1.1em;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            padding: 40px;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease;
+        }
+
+        /* Selector Grid - Language and State side by side */
+        .selector-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .selector-section {
+            padding: 20px;
+            background: var(--bg-green);
+            border-radius: 16px;
+        }
+
+        .selector-section label {
+            font-weight: 600;
+            color: var(--primary-green);
+            font-size: 1em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .selector {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--light-green);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            background: white;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .selector:hover {
+            border-color: var(--secondary-green);
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.2);
+        }
+
+        .selector:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--bg-green) 0%, var(--light-green) 100%);
+            border-radius: 20px;
+            border: 3px dashed var(--secondary-green);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .upload-section h2 {
+            color: var(--dark-green);
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-green) 0%, var(--primary-green) 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #52b788 0%, #40916c 100%);
+            color: white;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, var(--dark-green) 0%, var(--primary-green) 100%);
+            color: white;
+            padding: 18px 50px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+        .preview-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-image {
+            max-width: 500px;
+            width: 100%;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            margin: 0 auto 20px;
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .plant-loader::after {
+            content: "🌱";
+            font-size: 60px;
+            animation: grow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes grow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            color: var(--primary-green);
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .alert-box {
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .alert-warning {
+            background: var(--warning-bg);
+            border-left: 6px solid var(--warning-red);
+        }
+
+        .alert-success {
+            background: #d8f3dc;
+            border-left: 6px solid var(--success-green);
+        }
+
+        .alert-icon {
+            font-size: 48px;
+        }
+
+        .alert-disease {
+            font-size: 1.6em;
+            color: var(--primary-green);
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: var(--dark-green);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--bg-green) 100%);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .info-section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary-green);
+        }
+
+        .info-section h3 {
+            color: var(--dark-green);
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            gap: 12px;
+        }
+
+        .list-number {
+            background: var(--primary-green);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .tip-card {
+            background: var(--bg-green);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .error-message {
+            background: var(--warning-bg);
+            color: var(--warning-red);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .selector-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🌱</div>
+            <h1>FarmCare</h1>
+            <p>Crop Disease Detection</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="main-card">
+            <!-- Language and State Selector Grid -->
+            <div class="selector-grid">
+                <div class="selector-section">
+                    <label for="language">Language:</label>
+                    <select id="language" class="selector">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                        <option value="ml">മലയാളം (Malayalam)</option>
+                    </select>
+                </div>
+                
+                <div class="selector-section">
+                    <label for="stateSelector" id="stateSelectorLabel">Select State:</label>
+                    <select id="stateSelector" class="selector">
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <!-- Other states will be loaded dynamically -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <div class="upload-icon">📸</div>
+                <h2 id="uploadTitle">Upload Plant Image</h2>
+                <p id="uploadSubtitle">Take a photo of the affected plant leaf or upload an existing image</p>
+                
+                <div class="button-group">
+                    <input type="file" id="fileInput" accept="image/*">
+                    <label for="fileInput" class="btn btn-primary">
+                        <span>📁</span> <span>Choose Image</span>
+                    </label>
+                    <button class="btn btn-secondary" onclick="captureImage()">
+                        <span>📷</span> <span>Capture Image</span>
+                    </button>
+                </div>
+
+                <!-- Preview Section -->
+                <div class="preview-section" id="previewSection">
+                    <img id="previewImage" class="preview-image" src="" alt="Preview">
+                    <button class="btn btn-analyze" onclick="analyzeImage()">
+                        <span>🔍</span> <span id="analyzeText">Analyze Image</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage"></div>
+
+            <!-- Loading Animation -->
+            <div class="loading" id="loading">
+                <div class="plant-loader"></div>
+                <div class="loading-text" id="loadingText">Analyzing image...</div>
+                <div class="loading-subtext" id="loadingSubtext">Please wait</div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <!-- Alert Box -->
+            <div class="alert-box alert-warning" id="alertBox">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-content">
+                    <div class="alert-title" id="alertTitle">Result</div>
+                    <div class="alert-subtitle" id="plantType">Plant: -</div>
+                    <div class="alert-disease" id="diseaseName">-</div>
+                    <div class="confidence-badge" id="confidence">Confidence: -</div>
+                </div>
+            </div>
+
+            <!-- Weather Info -->
+            <div class="weather-card">
+                <div class="weather-icon">🌡️</div>
+                <div class="weather-info">
+                    <div class="weather-location" id="weatherLocation">Weather</div>
+                    <div class="weather-stats">
+                        <div class="weather-stat"><strong>Temp:</strong> <span id="temperature">-</span></div>
+                        <div class="weather-stat"><strong>Humidity:</strong> <span id="humidity">-</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="info-section">
+                <h3><span class="section-icon">📋</span> <span id="descTitle">Description</span></h3>
+                <div class="info-content" id="symptoms">-</div>
+            </div>
+
+            <!-- Causes -->
+            <div class="info-section">
+                <h3><span class="section-icon">🔬</span> <span id="causesTitle">Causes</span></h3>
+                <div class="info-content" id="causes">-</div>
+            </div>
+
+            <!-- Treatment -->
+            <div class="info-section">
+                <h3><span class="section-icon">💊</span> <span id="treatmentTitle">Treatment</span></h3>
+                <ul class="info-list" id="treatmentList"></ul>
+            </div>
+
+            <!-- Prevention -->
+            <div class="info-section">
+                <h3><span class="section-icon">🛡️</span> <span id="preventionTitle">Prevention</span></h3>
+                <ul class="info-list" id="preventionList"></ul>
+            </div>
+
+            <!-- Organic Solutions -->
+            <div class="info-section">
+                <h3><span class="section-icon">🌿</span> <span id="organicTitle">Organic Solutions</span></h3>
+                <ul class="info-list" id="organicList"></ul>
+            </div>
+
+            <!-- Analyze Another Button -->
+            <button class="btn btn-analyze" onclick="resetForm()" style="width: 100%; margin-top: 30px;">
+                <span>🔄</span> <span id="analyzeAnotherText">Analyze Another Plant</span>
+            </button>
+        </div>
+
+        <!-- Prevention Tips -->
+        <div class="main-card" style="margin-top: 30px;">
+            <h2 style="color: var(--dark-green); text-align: center; margin-bottom: 30px; font-size: 2em;">
+                <span>🌿</span> <span id="tipsTitle">Disease Prevention Tips</span>
+            </h2>
+            <div class="tips-grid" id="tipsGrid"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer" style="text-align: center; padding: 30px; color: #6c757d;">
+            FarmCare © 2025 | Helping farmers
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
